@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f7a3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<meta name="description" content="モルックをいっしょにやる仲間を探す・募集する掲示板。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="モルック仲間">
+<title>モルック仲間さがし</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%234f7a3a'/><text x='32' y='44' font-size='30' text-anchor='middle' fill='white' font-family='serif'>12</text></svg>">
+<link rel="manifest" href='data:application/manifest+json,{"name":"モルック仲間さがし","short_name":"モルック仲間","start_url":"./molkky.html","display":"standalone","background_color":"%23f3eada","theme_color":"%234f7a3a"}'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   モルック仲間さがし  v1.0
+   ============================================================ */
+:root, [data-theme="light"] {
+  --washi:#f3eada; --paper:#fff; --paper-2:#fbf6ec;
+  --sumi:#1f1a14; --sumi-soft:#4a4135; --sumi-faded:#8a7e6c;
+  --line:#d9cdb3; --line-soft:#ece2cc;
+  --main:#4f7a3a; --main-deep:#3a5c2a; --main-soft:#e3efd9;
+  --wood:#b9813f; --wood-soft:#f6ead6;
+  --shu:#c53a28; --shu-soft:#f8e8e3;
+  --karashi:#b98500; --karashi-soft:#fff7d8;
+  --shadow-card:0 1px 0 rgba(31,26,20,.04),0 6px 18px -10px rgba(31,26,20,.18);
+  --shadow-pop:0 12px 40px -8px rgba(31,26,20,.35);
+  --modal-bg:rgba(31,26,20,.55);
+}
+[data-theme="dark"] {
+  --washi:#1a1612; --paper:#2a241d; --paper-2:#322a22;
+  --sumi:#f0e6d4; --sumi-soft:#c4b89e; --sumi-faded:#8f846f;
+  --line:#3d352b; --line-soft:#2f2a22;
+  --main:#8aae6f; --main-deep:#a8c98f; --main-soft:#2a3422;
+  --wood:#d9a464; --wood-soft:#382b1c;
+  --shu:#e85a45; --shu-soft:#3a201c;
+  --karashi:#e8b832; --karashi-soft:#3a3019;
+  --shadow-card:0 1px 0 rgba(0,0,0,.3),0 8px 22px -10px rgba(0,0,0,.6);
+  --shadow-pop:0 12px 40px -8px rgba(0,0,0,.7);
+  --modal-bg:rgba(0,0,0,.7);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    --washi:#1a1612; --paper:#2a241d; --paper-2:#322a22;
+    --sumi:#f0e6d4; --sumi-soft:#c4b89e; --sumi-faded:#8f846f;
+    --line:#3d352b; --line-soft:#2f2a22;
+    --main:#8aae6f; --main-deep:#a8c98f; --main-soft:#2a3422;
+    --wood:#d9a464; --wood-soft:#382b1c;
+    --shu:#e85a45; --shu-soft:#3a201c;
+    --karashi:#e8b832; --karashi-soft:#3a3019;
+    --shadow-card:0 1px 0 rgba(0,0,0,.3),0 8px 22px -10px rgba(0,0,0,.6);
+    --shadow-pop:0 12px 40px -8px rgba(0,0,0,.7);
+    --modal-bg:rgba(0,0,0,.7);
+  }
+}
+:root {
+  --display:"Yuji Syuku","Shippori Mincho B1",serif;
+  --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --mono:"DotGothic16",monospace;
+  --tap:48px; --radius:12px;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html,body { margin:0; padding:0; }
+body {
+  font-family:var(--gothic); background:var(--washi); color:var(--sumi);
+  font-size:16px; line-height:1.6; min-height:100vh; font-feature-settings:"palt";
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+button, input, select, textarea { font:inherit; color:inherit; }
+a { color:var(--main-deep); }
+.wrap { max-width:640px; margin:0 auto; padding:0 16px; }
+
+/* ---------- ヘッダー ---------- */
+header.top { padding:22px 0 10px; }
+header.top .row { display:flex; align-items:center; gap:12px; }
+.logo { width:46px; height:46px; flex:none; }
+header.top h1 { font-family:var(--display); font-weight:400; font-size:26px; margin:0; letter-spacing:.04em; line-height:1.2; }
+header.top p { margin:2px 0 0; color:var(--sumi-faded); font-size:13px; }
+
+.banner { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:var(--radius);
+  font-size:13px; line-height:1.6; margin:10px 0; background:var(--karashi-soft); color:var(--sumi); border:1px solid var(--line-soft); }
+.banner.error { background:var(--shu-soft); }
+.banner .ic { flex:none; }
+
+/* ---------- カード・フォーム ---------- */
+.card { background:var(--paper); border:1px solid var(--line-soft); border-radius:var(--radius);
+  box-shadow:var(--shadow-card); padding:16px; margin:12px 0; }
+h2.sec { font-family:var(--display); font-weight:400; font-size:20px; margin:22px 0 4px; }
+.muted { color:var(--sumi-faded); font-size:13px; }
+label.f { display:block; font-size:13px; font-weight:700; color:var(--sumi-soft); margin:14px 0 5px; }
+label.f .req { color:var(--shu); font-weight:500; margin-left:4px; }
+input[type=text], input[type=url], input[type=date], input[type=time], input[type=number], select, textarea {
+  width:100%; min-height:var(--tap); padding:10px 12px; background:var(--paper-2);
+  border:1px solid var(--line); border-radius:10px; outline:none; font-size:16px; }
+textarea { min-height:90px; resize:vertical; }
+input:focus, select:focus, textarea:focus { border-color:var(--main); box-shadow:0 0 0 3px var(--main-soft); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.grid3 { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:10px; }
+.check { display:flex; align-items:center; gap:10px; min-height:var(--tap); margin-top:8px; font-size:15px; }
+.check input { width:22px; height:22px; accent-color:var(--main); }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:var(--tap);
+  padding:0 18px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  font-weight:700; cursor:pointer; font-size:15px; text-decoration:none; color:var(--sumi); }
+.btn:active { transform:translateY(1px); }
+.btn.primary { background:var(--main); border-color:var(--main); color:#fff; }
+[data-theme="dark"] .btn.primary { color:#1a1612; }
+@media (prefers-color-scheme: dark) { [data-theme="auto"] .btn.primary { color:#1a1612; } }
+.btn.danger { color:var(--shu); border-color:var(--shu); background:transparent; }
+.btn.block { width:100%; }
+.btn.small { min-height:36px; padding:0 14px; font-size:13px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+
+/* ---------- 絞り込み ---------- */
+.filters { display:flex; gap:8px; overflow-x:auto; padding:4px 0 8px; scrollbar-width:none; }
+.filters::-webkit-scrollbar { display:none; }
+.chip { flex:none; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line);
+  background:var(--paper); font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"] { background:var(--main); border-color:var(--main); color:#fff; }
+[data-theme="dark"] .chip[aria-pressed="true"] { color:#1a1612; }
+@media (prefers-color-scheme: dark) { [data-theme="auto"] .chip[aria-pressed="true"] { color:#1a1612; } }
+.search { position:relative; margin-top:8px; }
+.search input { padding-left:38px; }
+.search span { position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:.55; }
+
+/* ---------- 募集カード ---------- */
+.day-head { font-family:var(--mono); font-size:14px; color:var(--sumi-soft); margin:20px 2px 2px; display:flex; gap:8px; align-items:baseline; }
+.day-head .rel { font-family:var(--gothic); font-weight:700; font-size:12px; color:var(--main-deep); }
+.ev { display:block; width:100%; text-align:left; cursor:pointer; position:relative; padding:14px 16px 14px 20px; }
+.ev::before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:5px; border-radius:0 4px 4px 0; background:var(--wood); }
+.ev.full::before { background:var(--sumi-faded); }
+.ev.cancelled { opacity:.6; }
+.ev.cancelled::before { background:var(--shu); }
+.ev .time { font-family:var(--mono); font-size:14px; color:var(--sumi-soft); }
+.ev h3 { margin:2px 0 6px; font-size:17px; line-height:1.4; }
+.ev .meta { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; color:var(--sumi-soft); }
+.tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.tag { font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--main-soft); color:var(--main-deep); }
+.tag.wood { background:var(--wood-soft); color:var(--wood); }
+.tag.red { background:var(--shu-soft); color:var(--shu); }
+.tag.gray { background:var(--line-soft); color:var(--sumi-soft); }
+.seats { position:absolute; right:14px; top:14px; text-align:center; }
+.seats .num { font-family:var(--mono); font-size:22px; line-height:1; }
+.seats .lbl { font-size:11px; color:var(--sumi-faded); }
+.ev h3, .ev .time { padding-right:64px; }
+
+/* ピン（参加者）表示 */
+.pins { display:flex; gap:4px; flex-wrap:wrap; margin-top:10px; }
+.pin { width:22px; height:30px; border-radius:6px 6px 3px 3px; background:var(--line-soft); border:1px solid var(--line);
+  font-family:var(--mono); font-size:11px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:2px; color:var(--sumi-faded); }
+.pin.on { background:var(--wood); border-color:var(--wood); color:#fff; }
+
+.empty { text-align:center; padding:40px 16px; color:var(--sumi-faded); }
+.empty .big { font-size:40px; }
+
+/* ---------- 詳細モーダル ---------- */
+.modal { position:fixed; inset:0; background:var(--modal-bg); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+.sheet { background:var(--washi); width:100%; max-width:640px; max-height:92vh; overflow-y:auto;
+  border-radius:20px 20px 0 0; padding:18px 18px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-pop);
+  animation:up .22s ease-out; }
+@keyframes up { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+@media (min-width:700px) { .modal { align-items:center; } .sheet { border-radius:20px; } }
+.sheet .close { float:right; width:40px; height:40px; border-radius:50%; border:none; background:var(--line-soft); cursor:pointer; font-size:18px; }
+.sheet h2 { font-size:21px; margin:6px 0 4px; line-height:1.4; padding-right:44px; }
+dl.info { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:14px 0; font-size:15px; }
+dl.info dt { color:var(--sumi-faded); font-size:13px; padding-top:2px; white-space:nowrap; }
+dl.info dd { margin:0; word-break:break-word; }
+.note { white-space:pre-wrap; background:var(--paper); border-radius:10px; padding:12px; font-size:14px; border:1px solid var(--line-soft); }
+ul.members { list-style:none; padding:0; margin:8px 0; }
+ul.members li { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); }
+ul.members .av { width:34px; height:34px; border-radius:50%; background:var(--wood-soft); color:var(--wood);
+  display:flex; align-items:center; justify-content:center; font-weight:900; flex:none; }
+ul.members .c { font-size:13px; color:var(--sumi-faded); }
+ul.members .me { margin-left:auto; }
+
+/* ---------- 下タブ ---------- */
+nav.tabs { position:fixed; left:0; right:0; bottom:0; background:var(--paper); border-top:1px solid var(--line);
+  display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); z-index:40; }
+nav.tabs .in { display:flex; width:100%; max-width:640px; }
+nav.tabs button { flex:1; min-height:64px; background:none; border:none; cursor:pointer; font-size:11px; font-weight:700;
+  color:var(--sumi-faded); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; position:relative; }
+nav.tabs button .i { font-size:22px; line-height:1; }
+nav.tabs button[aria-selected="true"] { color:var(--main-deep); }
+nav.tabs button[aria-selected="true"]::after { content:""; position:absolute; top:0; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--main); }
+nav.tabs .badge { position:absolute; top:8px; left:calc(50% + 8px); background:var(--shu); color:#fff; font-size:10px; border-radius:999px; padding:0 5px; line-height:16px; }
+
+.toast { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  background:var(--sumi); color:var(--washi); padding:10px 18px; border-radius:999px; font-size:14px; z-index:60;
+  box-shadow:var(--shadow-pop); max-width:90vw; text-align:center; }
+.toast.err { background:var(--shu); color:#fff; }
+.spinner { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--main); border-radius:50%; animation:spin .8s linear infinite; margin:30px auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+ol.steps { padding-left:20px; font-size:14px; line-height:1.8; }
+code { font-family:ui-monospace,monospace; font-size:.9em; background:var(--line-soft); padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="row">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="var(--main)"/>
+        <g fill="var(--wood-soft)" stroke="var(--wood)" stroke-width="1.5">
+          <path d="M20 24 l4 -4 h4 l4 4 v20 h-12z"/><path d="M32 24 l4 -4 h4 l4 4 v20 h-12z"/>
+          <path d="M26 18 l4 -4 h4 l4 4 v6 h-12z"/>
+        </g>
+        <text x="26" y="40" font-size="9" fill="var(--wood)" font-family="monospace" text-anchor="middle">7</text>
+        <text x="38" y="40" font-size="9" fill="var(--wood)" font-family="monospace" text-anchor="middle">12</text>
+      </svg>
+      <div>
+        <h1>モルック仲間さがし</h1>
+        <p>いっしょに投げる人、見つけよう。</p>
+      </div>
+    </div>
+    <div id="mode-banner" class="banner" hidden></div>
+  </header>
+
+  <!-- さがす -->
+  <section id="view-list">
+    <div class="filters" role="group" aria-label="日付で絞り込み">
+      <button class="chip" data-when="all" aria-pressed="true">すべて</button>
+      <button class="chip" data-when="week" aria-pressed="false">今週</button>
+      <button class="chip" data-when="weekend" aria-pressed="false">土日</button>
+      <button class="chip" data-when="month" aria-pressed="false">30日以内</button>
+    </div>
+    <div class="filters" role="group" aria-label="条件で絞り込み">
+      <button class="chip" data-opt="beginner" aria-pressed="false">🔰 初心者歓迎</button>
+      <button class="chip" data-opt="gear" aria-pressed="false">🪵 道具貸出あり</button>
+      <button class="chip" data-opt="open" aria-pressed="false">空きあり</button>
+    </div>
+    <div class="search"><span>🔍</span><input type="text" id="q" placeholder="場所・エリア・キーワード" aria-label="キーワード検索"></div>
+    <div id="list"><div class="spinner"></div></div>
+  </section>
+
+  <!-- 募集する -->
+  <section id="view-new" hidden>
+    <h2 class="sec">仲間を募集する</h2>
+    <p class="muted">公開の掲示板です。電話番号や住所など、個人を特定できる情報は書かないでください。</p>
+    <form id="form-new" class="card" autocomplete="off">
+      <label class="f" for="n-title">タイトル<span class="req">必須</span></label>
+      <input type="text" id="n-title" maxlength="60" required placeholder="例：日曜の朝モルック、ゆるく投げましょう">
+
+      <div class="grid3">
+        <div><label class="f" for="n-date">日付<span class="req">必須</span></label><input type="date" id="n-date" required></div>
+        <div><label class="f" for="n-start">開始</label><input type="time" id="n-start" value="10:00"></div>
+        <div><label class="f" for="n-end">終了</label><input type="time" id="n-end" value="12:00"></div>
+      </div>
+
+      <label class="f" for="n-place">場所<span class="req">必須</span></label>
+      <input type="text" id="n-place" maxlength="100" required placeholder="例：〇〇公園 芝生広場">
+      <div class="grid2">
+        <div><label class="f" for="n-area">エリア</label><input type="text" id="n-area" maxlength="30" placeholder="例：浦安市" list="area-list"></div>
+        <div><label class="f" for="n-cap">募集人数</label><input type="number" id="n-cap" min="0" max="99" value="4" inputmode="numeric"></div>
+      </div>
+      <datalist id="area-list"></datalist>
+      <p class="muted" style="margin:4px 0 0">募集人数は主催者を除いた人数。0 にすると上限なし。</p>
+
+      <label class="f" for="n-level">レベル</label>
+      <select id="n-level">
+        <option value="beginner">🔰 初心者歓迎</option>
+        <option value="any" selected>だれでも</option>
+        <option value="experienced">🏆 経験者向け（大会練習など）</option>
+      </select>
+      <label class="check"><input type="checkbox" id="n-gear" checked> モルック一式を貸し出せる</label>
+
+      <label class="f" for="n-fee">参加費</label>
+      <input type="text" id="n-fee" maxlength="40" placeholder="例：無料／施設代 200円">
+      <label class="f" for="n-note">ひとこと</label>
+      <textarea id="n-note" maxlength="500" placeholder="例：雨天中止。動きやすい服装で。終わったらお昼を食べに行きます。"></textarea>
+
+      <div class="grid2">
+        <div><label class="f" for="n-host">あなたの名前<span class="req">必須</span></label><input type="text" id="n-host" maxlength="30" required placeholder="ニックネームでOK"></div>
+        <div><label class="f" for="n-contact">連絡方法</label><input type="text" id="n-contact" maxlength="200" placeholder="例：X @molkky_taro"></div>
+      </div>
+      <button class="btn primary block" type="submit" style="margin-top:20px">この内容で募集する</button>
+    </form>
+  </section>
+
+  <!-- 自分の予定 -->
+  <section id="view-mine" hidden>
+    <h2 class="sec">自分の予定</h2>
+    <p class="muted">この端末で募集したもの・参加表明したもの。</p>
+    <div id="mine"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="view-settings" hidden>
+    <h2 class="sec">設定</h2>
+    <div class="card">
+      <label class="f" for="s-name">いつも使う名前</label>
+      <input type="text" id="s-name" maxlength="30" placeholder="参加・募集のときに自動で入ります">
+      <label class="f" for="s-theme">表示</label>
+      <select id="s-theme"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select>
+    </div>
+    <div class="card">
+      <label class="f" for="s-api" style="margin-top:0">掲示板サーバー（Google Apps Script の URL）</label>
+      <input type="url" id="s-api" placeholder="https://script.google.com/macros/s/.../exec">
+      <p class="muted">空欄だと<b>お試しモード</b>（この端末の中だけ・サンプル入り）で動きます。仲間と共有するにはサーバーが必要です。</p>
+      <div class="btn-row">
+        <button class="btn primary" id="s-save" type="button">保存</button>
+        <button class="btn" id="s-test" type="button">接続テスト</button>
+        <button class="btn" id="s-share" type="button">仲間に配るURLをコピー</button>
+      </div>
+      <details style="margin-top:16px">
+        <summary style="cursor:pointer;font-weight:700">サーバーの作り方（初回1回だけ・約5分・無料）</summary>
+        <ol class="steps">
+          <li>Googleドライブで新しいスプレッドシートを作る</li>
+          <li>「拡張機能 → Apps Script」を開く</li>
+          <li><a href="https://github.com/kkendoh-ctrl/lunch-order/blob/main/molkky-gas-backend.gs" target="_blank" rel="noopener"><code>molkky-gas-backend.gs</code></a> の中身を全部コピペして保存</li>
+          <li>「デプロイ → 新しいデプロイ → ウェブアプリ」、アクセスできるユーザーを<b>全員</b>にしてデプロイ</li>
+          <li>表示された URL を上の欄に貼って保存</li>
+          <li>「仲間に配るURLをコピー」で出たURLを LINE などで共有すると、開いた人も同じ掲示板につながります</li>
+        </ol>
+      </details>
+    </div>
+    <div class="card">
+      <b>お試しモードのデータ</b>
+      <p class="muted">お試しモードで作った募集・参加をすべて消して、サンプルを入れ直します。</p>
+      <button class="btn danger small" id="s-reset-demo" type="button">お試しデータをリセット</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <div class="in">
+    <button role="tab" data-view="list" aria-selected="true"><span class="i">🔍</span>さがす</button>
+    <button role="tab" data-view="new" aria-selected="false"><span class="i">📣</span>募集する</button>
+    <button role="tab" data-view="mine" aria-selected="false"><span class="i">🪵</span>自分の予定<span class="badge" id="mine-badge" hidden></span></button>
+    <button role="tab" data-view="settings" aria-selected="false"><span class="i">⚙️</span>設定</button>
+  </div>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title" id="sheet"></div>
+</div>
+
+<script>
+'use strict';
+//=============================================================
+// 状態
+//=============================================================
+const $ = id => document.getElementById(id);
+const LS = {
+  config: 'molkky.config',     // { name, theme, apiUrl }
+  mine: 'molkky.mine',         // { hosted: {eventId: hostKey}, joined: {eventId: {memberId, key}} }
+  demo: 'molkky.demoEvents',   // お試しモードの全データ
+};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+const state = {
+  config: Object.assign({ name: '', theme: 'auto', apiUrl: '' }, load(LS.config, {})),
+  mine: Object.assign({ hosted: {}, joined: {} }, load(LS.mine, {})),
+  events: [],
+  filter: { when: 'all', beginner: false, gear: false, open: false, q: '' },
+  view: 'list',
+};
+
+// ?api=... 付きURLで開かれたら、その掲示板を使う
+(() => {
+  const p = new URLSearchParams(location.search);
+  const api = p.get('api');
+  if (api && /^https:\/\/script\.google(usercontent)?\.com\//.test(api) && api !== state.config.apiUrl) {
+    state.config.apiUrl = api;
+    save(LS.config, state.config);
+  }
+})();
+
+const LEVELS = {
+  beginner: { label: '🔰 初心者歓迎', cls: '' },
+  any: { label: 'だれでも', cls: 'gray' },
+  experienced: { label: '🏆 経験者向け', cls: 'wood' },
+};
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+//=============================================================
+// ユーティリティ
+//=============================================================
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function linkify(s) {
+  return esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow">${u}</a>`);
+}
+function ymd(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function parseYmd(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function today() { return ymd(new Date()); }
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+function dayLabel(s) {
+  const d = parseYmd(s);
+  return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
+}
+function relLabel(s) {
+  const diff = Math.round((parseYmd(s) - parseYmd(today())) / 86400000);
+  return diff === 0 ? 'きょう' : diff === 1 ? 'あした' : diff === 2 ? 'あさって' : diff < 7 ? `${diff}日後` : '';
+}
+function timeRange(ev) { return ev.start ? `${ev.start}${ev.end ? '〜' + ev.end : '〜'}` : '時間未定'; }
+function isFull(ev) { return ev.capacity > 0 && ev.members.length >= ev.capacity; }
+function seatsLeft(ev) { return ev.capacity > 0 ? Math.max(0, ev.capacity - ev.members.length) : null; }
+function randId(n) {
+  const a = crypto.getRandomValues(new Uint8Array(n));
+  return Array.from(a, b => (b % 36).toString(36)).join('');
+}
+
+let toastTimer;
+function toast(msg, err) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2800);
+}
+
+//=============================================================
+// API（GAS または お試しモード）
+//=============================================================
+const isDemo = () => !state.config.apiUrl;
+
+async function api(action, payload = {}) {
+  if (isDemo()) return demoApi(action, payload);
+  if (!navigator.onLine) throw new Error('オフラインです');
+  let lastErr;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(state.config.apiUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action, ...payload }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.error) { const e = new Error(data.error); e.fatal = true; throw e; }
+      return data;
+    } catch (e) {
+      lastErr = e;
+      if (e.fatal) break;
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+  throw lastErr;
+}
+
+// --- お試しモード：GAS と同じ振る舞いを localStorage で再現 ---
+function demoSeed() {
+  const ev = (d, start, end, title, place, area, cap, level, gear, fee, note, host, members) => ({
+    id: randId(10), title, date: addDays(d), start, end, place, area, capacity: cap, level, gear, fee, note, host,
+    contact: '', status: 'open', hostKey: randId(16), createdAt: new Date().toISOString(),
+    members: members.map(([name, comment]) => ({ id: randId(10), name, comment, key: randId(16), joinedAt: new Date().toISOString() })),
+  });
+  return [
+    ev(1, '10:00', '12:00', '朝モルック、ゆるく投げましょう', '総合公園 芝生広場', '浦安市', 6, 'beginner', true, '無料',
+      'ルールはその場で説明します。手ぶらでどうぞ。\n雨天中止（前日20時に判断）。', 'もりた', [['けい', '初めてです！'], ['ゆか', '']]),
+    ev(3, '13:00', '16:00', '大会に向けてガチ練習', '河川敷グラウンド', '江戸川区', 4, 'experienced', false, '無料',
+      'ペアモル甲子園に出ます。練習試合の相手を探しています。マイモルックある方。', 'ウッドペッカー', [['しん', 'よろしくです'], ['あや', ''], ['たく', '']]),
+    ev(6, '09:30', '11:30', '親子でモルック', '中央公園 多目的広場', '市川市', 0, 'beginner', true, '無料',
+      '小学生くらいのお子さん大歓迎。保護者の方もぜひ。', 'なおみ', [['はると＆パパ', '']]),
+    ev(9, '18:30', '20:30', '仕事帰りナイターモルック', 'スポーツパーク ナイター広場', '浦安市', 8, 'any', true, '施設代 200円',
+      '照明あり。終わったら軽く飲みに行くかも（自由参加）。', 'こばやし', []),
+  ];
+}
+function demoDb() {
+  let db = load(LS.demo, null);
+  if (!db) { db = demoSeed(); save(LS.demo, db); }
+  return db;
+}
+const demoPublic = ev => {
+  const { hostKey, ...rest } = ev;
+  return { ...rest, members: ev.members.map(({ key, ...m }) => m) };
+};
+async function demoApi(action, p) {
+  await new Promise(r => setTimeout(r, 150));
+  const db = demoDb();
+  const find = id => { const e = db.find(x => x.id === id); if (!e) throw new Error('募集が見つかりません'); return e; };
+  const commit = () => save(LS.demo, db);
+  switch (action) {
+    case 'listEvents':
+      return { events: db.filter(e => p.includePast || e.date >= today()).map(demoPublic)
+        .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)) };
+    case 'getEvent': return { event: demoPublic(find(p.id)) };
+    case 'createEvent': {
+      const e = p.event;
+      const ev = { ...e, id: randId(10), hostKey: randId(16), status: 'open', createdAt: new Date().toISOString(),
+        capacity: Math.max(0, Math.min(99, parseInt(e.capacity, 10) || 0)), members: [] };
+      db.push(ev); commit();
+      return { id: ev.id, hostKey: ev.hostKey, event: demoPublic(ev) };
+    }
+    case 'cancelEvent': {
+      const ev = find(p.id);
+      if (p.hostKey !== ev.hostKey) throw new Error('この募集を取り消す権限がありません');
+      ev.status = 'cancelled'; commit();
+      return { event: demoPublic(ev) };
+    }
+    case 'joinEvent': {
+      const ev = find(p.id);
+      if (ev.status !== 'open') throw new Error('この募集は中止になりました');
+      if (isFull(ev)) throw new Error('満員になりました');
+      if (ev.members.some(m => m.name === p.name)) throw new Error('同じ名前の人がすでに参加しています');
+      const m = { id: randId(10), name: p.name, comment: p.comment || '', key: randId(16), joinedAt: new Date().toISOString() };
+      ev.members.push(m); commit();
+      return { memberId: m.id, key: m.key, event: demoPublic(ev) };
+    }
+    case 'leaveEvent': {
+      const ev = find(p.id);
+      const i = ev.members.findIndex(m => m.id === p.memberId);
+      if (i < 0) throw new Error('参加記録が見つかりません');
+      if (ev.members[i].key !== p.key) throw new Error('この参加を取り消す権限がありません');
+      ev.members.splice(i, 1); commit();
+      return { event: demoPublic(ev) };
+    }
+  }
+  throw new Error('unknown action');
+}
+
+//=============================================================
+// 一覧
+//=============================================================
+async function refresh() {
+  try {
+    const { events } = await api('listEvents', { includePast: false });
+    state.events = events;
+    renderList();
+    renderMine();
+  } catch (e) {
+    $('list').innerHTML = `<div class="banner error"><span class="ic">⚠️</span><span>募集を読み込めませんでした<br>${esc(e.message)}</span></div>`;
+  }
+}
+
+function matches(ev) {
+  const f = state.filter;
+  if (f.when === 'week' && ev.date > addDays(6)) return false;
+  if (f.when === 'month' && ev.date > addDays(30)) return false;
+  if (f.when === 'weekend') { const w = parseYmd(ev.date).getDay(); if (w !== 0 && w !== 6) return false; }
+  if (f.beginner && ev.level !== 'beginner') return false;
+  if (f.gear && !ev.gear) return false;
+  if (f.open && (isFull(ev) || ev.status !== 'open')) return false;
+  if (f.q) {
+    const hay = [ev.title, ev.place, ev.area, ev.note, ev.host].join(' ').toLowerCase();
+    if (!f.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function evCard(ev) {
+  const left = seatsLeft(ev);
+  const full = isFull(ev);
+  const cancelled = ev.status !== 'open';
+  const mineTag = state.mine.hosted[ev.id] ? '<span class="tag wood">主催</span>'
+    : state.mine.joined[ev.id] ? '<span class="tag">参加予定</span>' : '';
+  const lv = LEVELS[ev.level] || LEVELS.any;
+  const pins = ev.capacity > 0 && ev.capacity <= 12
+    ? `<div class="pins" aria-hidden="true">${Array.from({ length: ev.capacity }, (_, i) =>
+        `<span class="pin ${i < ev.members.length ? 'on' : ''}">${i + 1}</span>`).join('')}</div>` : '';
+  return `<button class="card ev ${full ? 'full' : ''} ${cancelled ? 'cancelled' : ''}" data-id="${esc(ev.id)}">
+    <div class="time">${esc(timeRange(ev))}</div>
+    <h3>${esc(ev.title)}</h3>
+    <div class="meta"><span>📍 ${esc(ev.place)}${ev.area ? '（' + esc(ev.area) + '）' : ''}</span><span>👤 ${esc(ev.host)}</span></div>
+    <div class="tags">
+      ${cancelled ? '<span class="tag red">中止</span>' : full ? '<span class="tag gray">満員</span>' : ''}
+      ${mineTag}
+      <span class="tag ${lv.cls}">${lv.label}</span>
+      ${ev.gear ? '<span class="tag wood">🪵 貸出あり</span>' : ''}
+      ${ev.fee ? `<span class="tag gray">${esc(ev.fee)}</span>` : ''}
+    </div>
+    ${pins}
+    <div class="seats">
+      <div class="num">${cancelled ? '—' : left === null ? ev.members.length : left}</div>
+      <div class="lbl">${cancelled ? '' : left === null ? '人参加' : 'あと'}</div>
+    </div>
+  </button>`;
+}
+
+function groupByDay(evs) {
+  let html = '', last = '';
+  for (const ev of evs) {
+    if (ev.date !== last) {
+      const rel = relLabel(ev.date);
+      html += `<div class="day-head">${dayLabel(ev.date)}${rel ? `<span class="rel">${rel}</span>` : ''}</div>`;
+      last = ev.date;
+    }
+    html += evCard(ev);
+  }
+  return html;
+}
+
+function renderList() {
+  const evs = state.events.filter(matches);
+  if (!state.events.length) {
+    $('list').innerHTML = `<div class="empty"><div class="big">🪵</div><p>まだ募集がありません。<br>最初の募集を出してみませんか？</p>
+      <button class="btn primary" data-goto="new">📣 募集する</button></div>`;
+  } else if (!evs.length) {
+    $('list').innerHTML = `<div class="empty"><div class="big">🔍</div><p>条件に合う募集がありません。</p></div>`;
+  } else {
+    $('list').innerHTML = groupByDay(evs);
+  }
+}
+
+//=============================================================
+// 自分の予定
+//=============================================================
+function renderMine() {
+  const ids = new Set([...Object.keys(state.mine.hosted), ...Object.keys(state.mine.joined)]);
+  const evs = state.events.filter(e => ids.has(e.id));
+  const upcoming = evs.filter(e => e.status === 'open').length;
+  $('mine-badge').hidden = !upcoming;
+  $('mine-badge').textContent = upcoming;
+  $('mine').innerHTML = evs.length ? groupByDay(evs)
+    : `<div class="empty"><div class="big">🪵</div><p>予定はまだありません。<br>「さがす」から参加してみましょう。</p></div>`;
+}
+
+//=============================================================
+// 詳細
+//=============================================================
+let current = null;
+function openDetail(id) {
+  const ev = state.events.find(e => e.id === id);
+  if (ev) { current = ev; renderDetail(); }
+  $('modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', urlFor(id));
+  if (!ev) $('sheet').innerHTML = '<div class="spinner"></div>';
+  api('getEvent', { id }).then(r => {
+    upsert(r.event);
+    if (!$('modal').hidden && (!current || current.id === id)) {
+      const changed = JSON.stringify(current) !== JSON.stringify(r.event);
+      current = r.event;
+      if (changed) renderDetail();
+    }
+  }).catch(e => {
+    if (!ev) $('sheet').innerHTML = `<button class="close" data-close aria-label="閉じる">✕</button>
+      <div class="banner error"><span class="ic">⚠️</span><span>${esc(e.message)}</span></div>`;
+  });
+}
+function closeDetail() {
+  $('modal').hidden = true;
+  document.body.style.overflow = '';
+  current = null;
+  history.replaceState(null, '', urlFor());
+}
+function upsert(ev) {
+  const i = state.events.findIndex(e => e.id === ev.id);
+  if (i >= 0) state.events[i] = ev; else state.events.push(ev);
+  state.events.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  renderList(); renderMine();
+}
+function urlFor(id) {
+  const u = new URL(location.href);
+  u.search = '';
+  if (state.config.apiUrl) u.searchParams.set('api', state.config.apiUrl);
+  if (id) u.searchParams.set('e', id);
+  return u.toString();
+}
+
+function renderDetail() {
+  const ev = current;
+  // 描き直しで入力途中の内容が消えないように
+  const keep = { name: $('j-name')?.value, comment: $('j-comment')?.value };
+  const lv = LEVELS[ev.level] || LEVELS.any;
+  const left = seatsLeft(ev);
+  const hostKey = state.mine.hosted[ev.id];
+  const joined = state.mine.joined[ev.id];
+  const closed = ev.status !== 'open' || ev.date < today();
+  const full = isFull(ev);
+
+  let action = '';
+  if (ev.status !== 'open') {
+    action = `<div class="banner error"><span class="ic">🚫</span><span>この募集は中止になりました。</span></div>`;
+  } else if (hostKey) {
+    action = `<div class="banner"><span class="ic">📣</span><span>あなたが主催している募集です。</span></div>`;
+  } else if (joined) {
+    action = `<div class="banner" style="background:var(--main-soft)"><span class="ic">✅</span><span>参加予定です。当日たのしみましょう！</span></div>`;
+  } else if (closed) {
+    action = '';
+  } else if (full) {
+    action = `<div class="banner"><span class="ic">🙇</span><span>満員です。キャンセルが出たらまた参加できます。</span></div>`;
+  } else {
+    action = `<form id="join" class="card">
+      <b>参加する</b>
+      <label class="f" for="j-name">名前<span class="req">必須</span></label>
+      <input type="text" id="j-name" maxlength="30" required value="${esc(state.config.name)}" placeholder="ニックネームでOK">
+      <label class="f" for="j-comment">ひとこと</label>
+      <input type="text" id="j-comment" maxlength="100" placeholder="例：初心者です／10分遅れます">
+      <button class="btn primary block" type="submit" style="margin-top:14px">🙋 参加する</button>
+    </form>`;
+  }
+
+  $('sheet').innerHTML = `
+    <button class="close" data-close aria-label="閉じる">✕</button>
+    <div class="time" style="font-family:var(--mono);color:var(--sumi-soft)">${dayLabel(ev.date)} ${esc(timeRange(ev))}</div>
+    <h2 id="d-title">${esc(ev.title)}</h2>
+    <div class="tags">
+      <span class="tag ${lv.cls}">${lv.label}</span>
+      ${ev.gear ? '<span class="tag wood">🪵 道具貸出あり</span>' : '<span class="tag gray">道具は各自</span>'}
+    </div>
+    <dl class="info">
+      <dt>場所</dt><dd>${esc(ev.place)}${ev.area ? '（' + esc(ev.area) + '）' : ''}
+        <br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.place + ' ' + (ev.area || ''))}" target="_blank" rel="noopener" style="font-size:13px">地図で見る ↗</a></dd>
+      <dt>募集</dt><dd>${ev.capacity > 0 ? `${ev.capacity}人（あと <b>${left}</b> 人）` : '上限なし'}</dd>
+      ${ev.fee ? `<dt>参加費</dt><dd>${esc(ev.fee)}</dd>` : ''}
+      <dt>主催</dt><dd>${esc(ev.host)}</dd>
+      ${ev.contact ? `<dt>連絡</dt><dd>${linkify(ev.contact)}</dd>` : ''}
+    </dl>
+    ${ev.note ? `<div class="note">${linkify(ev.note)}</div>` : ''}
+
+    <h3 style="margin:20px 0 0;font-size:16px">参加者（${ev.members.length + 1}人）</h3>
+    <ul class="members">
+      <li><span class="av">${esc([...ev.host][0] || '?')}</span><div><b>${esc(ev.host)}</b> <span class="tag wood">主催</span></div></li>
+      ${ev.members.map(m => `<li><span class="av">${esc([...m.name][0] || '?')}</span>
+        <div><b>${esc(m.name)}</b>${m.comment ? `<div class="c">${esc(m.comment)}</div>` : ''}</div>
+        ${joined && joined.memberId === m.id && !closed ? '<button class="btn danger small me" data-leave>取り消す</button>' : ''}</li>`).join('')}
+    </ul>
+
+    ${action}
+
+    <div class="btn-row">
+      <button class="btn" data-share>🔗 この募集を共有</button>
+      ${!closed && (hostKey || joined) ? '<button class="btn" data-ics>📅 カレンダーに追加</button>' : ''}
+      ${hostKey && ev.status === 'open' ? '<button class="btn danger" data-cancel>募集を中止する</button>' : ''}
+    </div>`;
+  if (keep.name !== undefined && $('j-name')) { $('j-name').value = keep.name; $('j-comment').value = keep.comment; }
+}
+
+async function onJoin(e) {
+  e.preventDefault();
+  const name = $('j-name').value.trim();
+  if (!name) return toast('名前を入れてください', true);
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('joinEvent', { id: current.id, name, comment: $('j-comment').value.trim() });
+    state.mine.joined[current.id] = { memberId: r.memberId, key: r.key };
+    save(LS.mine, state.mine);
+    if (!state.config.name) { state.config.name = name; save(LS.config, state.config); $('s-name').value = name; }
+    current = r.event; upsert(r.event); renderDetail();
+    toast('参加しました 🎉');
+  } catch (err) { toast(err.message, true); btn.disabled = false; }
+}
+
+async function onLeave() {
+  if (!confirm('参加を取り消しますか？')) return;
+  const j = state.mine.joined[current.id];
+  try {
+    const r = await api('leaveEvent', { id: current.id, memberId: j.memberId, key: j.key });
+    delete state.mine.joined[current.id];
+    save(LS.mine, state.mine);
+    current = r.event; upsert(r.event); renderDetail();
+    toast('参加を取り消しました');
+  } catch (err) { toast(err.message, true); }
+}
+
+async function onCancel() {
+  if (!confirm('この募集を中止しますか？\n参加予定の人の画面にも「中止」と表示されます。')) return;
+  try {
+    const r = await api('cancelEvent', { id: current.id, hostKey: state.mine.hosted[current.id] });
+    current = r.event; upsert(r.event); renderDetail();
+    toast('募集を中止しました');
+  } catch (err) { toast(err.message, true); }
+}
+
+async function onShare() {
+  const ev = current;
+  const url = urlFor(ev.id);
+  const text = `【モルック仲間募集】${ev.title}\n${dayLabel(ev.date)} ${timeRange(ev)}\n📍${ev.place}`;
+  if (isDemo()) toast('お試しモードの募集は、この端末でしか開けません', true);
+  if (navigator.share) {
+    try { await navigator.share({ title: ev.title, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('コピーしました'); }
+  catch { prompt('このURLを共有してください', url); }
+}
+
+function onIcs() {
+  const ev = current;
+  const dt = (d, t) => d.replace(/-/g, '') + 'T' + (t || '00:00').replace(':', '') + '00';
+  const end = ev.end || (ev.start ? String(Math.min(23, Number(ev.start.slice(0, 2)) + 2)).padStart(2, '0') + ev.start.slice(2) : '');
+  const escIcs = s => String(s || '').replace(/[\\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//molkky-nakama//JA', 'BEGIN:VEVENT',
+    `UID:${ev.id}@molkky-nakama`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+    ...(ev.start ? [`DTSTART;TZID=Asia/Tokyo:${dt(ev.date, ev.start)}`, `DTEND;TZID=Asia/Tokyo:${dt(ev.date, end)}`]
+      : [`DTSTART;VALUE=DATE:${ev.date.replace(/-/g, '')}`]),
+    `SUMMARY:${escIcs('モルック：' + ev.title)}`, `LOCATION:${escIcs(ev.place)}`,
+    `DESCRIPTION:${escIcs((ev.note || '') + '\n' + urlFor(ev.id))}`, 'END:VEVENT', 'END:VCALENDAR'];
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `molkky-${ev.date}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+//=============================================================
+// 募集フォーム
+//=============================================================
+function resetNewForm() {
+  // 次の土曜をデフォルトに
+  const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+  $('n-date').value = ymd(d);
+  $('n-date').min = today();
+  if (!$('n-host').value) $('n-host').value = state.config.name;
+  const areas = [...new Set(state.events.map(e => e.area).filter(Boolean))];
+  $('area-list').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+}
+
+$('form-new').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ev = {
+    title: $('n-title').value.trim(), date: $('n-date').value, start: $('n-start').value, end: $('n-end').value,
+    place: $('n-place').value.trim(), area: $('n-area').value.trim(), capacity: $('n-cap').value,
+    level: $('n-level').value, gear: $('n-gear').checked, fee: $('n-fee').value.trim(),
+    note: $('n-note').value.trim(), host: $('n-host').value.trim(), contact: $('n-contact').value.trim(),
+  };
+  if (ev.date < today()) return toast('過去の日付は選べません', true);
+  if (ev.start && ev.end && ev.end <= ev.start) return toast('終了時刻が開始より前になっています', true);
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('createEvent', { event: ev });
+    state.mine.hosted[r.id] = r.hostKey;
+    save(LS.mine, state.mine);
+    if (!state.config.name) { state.config.name = ev.host; save(LS.config, state.config); $('s-name').value = ev.host; }
+    e.target.reset();
+    upsert(r.event);
+    switchView('list');
+    openDetail(r.id);
+    toast('募集を出しました 📣');
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; }
+});
+
+//=============================================================
+// 設定
+//=============================================================
+function applyTheme() { document.documentElement.dataset.theme = state.config.theme; }
+function renderBanner() {
+  const b = $('mode-banner');
+  b.hidden = !isDemo();
+  b.innerHTML = '<span class="ic">🧪</span><span><b>お試しモード</b>：募集はこの端末の中だけに保存されます。仲間と共有するには<a href="#" data-goto="settings">設定</a>で掲示板サーバーをつないでください。</span>';
+}
+$('s-name').value = state.config.name;
+$('s-theme').value = state.config.theme;
+$('s-api').value = state.config.apiUrl;
+$('s-name').addEventListener('change', () => { state.config.name = $('s-name').value.trim(); save(LS.config, state.config); toast('保存しました'); });
+$('s-theme').addEventListener('change', () => { state.config.theme = $('s-theme').value; save(LS.config, state.config); applyTheme(); });
+$('s-save').addEventListener('click', () => {
+  const v = $('s-api').value.trim();
+  if (v && !/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) return toast('Google Apps Script の URL を入れてください', true);
+  state.config.apiUrl = v;
+  save(LS.config, state.config);
+  renderBanner();
+  toast(v ? '掲示板サーバーにつなぎました' : 'お試しモードに戻しました');
+  $('list').innerHTML = '<div class="spinner"></div>';
+  refresh();
+});
+$('s-test').addEventListener('click', async () => {
+  const v = $('s-api').value.trim();
+  if (!v) return toast('URL を入れてください', true);
+  try {
+    const r = await (await fetch(v)).json();
+    toast(r.app === 'molkky' ? `接続OK（v${r.version}）` : 'つながりましたが、モルック用のサーバーではないようです', r.app !== 'molkky');
+  } catch (e) { toast('接続できません：' + e.message, true); }
+});
+$('s-share').addEventListener('click', async () => {
+  if (isDemo()) return toast('先に掲示板サーバーを保存してください', true);
+  try { await navigator.clipboard.writeText(urlFor()); toast('URLをコピーしました。LINE などで配ってください'); }
+  catch { prompt('このURLを配ってください', urlFor()); }
+});
+$('s-reset-demo').addEventListener('click', () => {
+  if (!confirm('お試しデータを消してサンプルを入れ直しますか？')) return;
+  localStorage.removeItem(LS.demo);
+  if (isDemo()) {
+    state.mine = { hosted: {}, joined: {} };
+    save(LS.mine, state.mine);
+    refresh();
+  }
+  toast('リセットしました');
+});
+
+//=============================================================
+// 画面切り替え・イベント
+//=============================================================
+function switchView(v) {
+  state.view = v;
+  for (const s of ['list', 'new', 'mine', 'settings']) $('view-' + s).hidden = s !== v;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  if (v === 'new') resetNewForm();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+document.querySelectorAll('[data-when]').forEach(b => b.addEventListener('click', () => {
+  state.filter.when = b.dataset.when;
+  document.querySelectorAll('[data-when]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderList();
+}));
+document.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.opt;
+  state.filter[k] = !state.filter[k];
+  b.setAttribute('aria-pressed', String(state.filter[k]));
+  renderList();
+}));
+$('q').addEventListener('input', () => { state.filter.q = $('q').value.trim(); renderList(); });
+
+document.addEventListener('click', e => {
+  const goto = e.target.closest('[data-goto]');
+  if (goto) { e.preventDefault(); switchView(goto.dataset.goto); return; }
+  const card = e.target.closest('.ev[data-id]');
+  if (card) { openDetail(card.dataset.id); return; }
+  if (e.target === $('modal') || e.target.closest('[data-close]')) { closeDetail(); return; }
+  if (e.target.closest('[data-leave]')) onLeave();
+  else if (e.target.closest('[data-cancel]')) onCancel();
+  else if (e.target.closest('[data-share]')) onShare();
+  else if (e.target.closest('[data-ics]')) onIcs();
+});
+document.addEventListener('submit', e => { if (e.target.id === 'join') onJoin(e); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeDetail(); });
+
+// 画面に戻ってきたら最新化
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !isDemo()) refresh(); });
+
+//=============================================================
+// 起動
+//=============================================================
+applyTheme();
+renderBanner();
+refresh().then(() => {
+  const id = new URLSearchParams(location.search).get('e');
+  if (id) openDetail(id);
+});
+</script>
+</body>
+</html>
